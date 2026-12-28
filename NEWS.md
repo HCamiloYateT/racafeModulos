@@ -1,3 +1,7 @@
+# 0.6.8 — Barra de TablaVancouver
+
+- Alinea el campo de búsqueda con el botón de descarga.
+
 # 0.5.1 — Color de KPI y acciones visibles
 
 - Usa negro para valores sin meta y texto neutral; color se reserva al acento de borde/icono/botón.
