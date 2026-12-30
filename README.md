@@ -10,12 +10,12 @@ Colección de módulos Shiny reutilizables para ecosistemas analíticos corporat
 devtools::install_github("HCamiloYateT/racafeModulos")
 ```
 
-> **Dependencia privada:** el paquete importa `racafe`; asegúrate de tener acceso e instalarlo antes de usar los módulos.
+> Instala antes `racafeShiny` y `racafeForms` desde `HCamiloYateT/Libreria-Racafe`.
 
 ## Requisitos
 
 - R `>= 4.1.0`.
-- `shiny`, `bs4Dash`, `htmltools`, `reactable` y `racafe` para ejecutar los módulos.
+- `shiny`, `bs4Dash`, `htmltools`, `reactable`, `racafeShiny` y `racafeForms` para ejecutar los módulos.
 - `dplyr`, `plotly`, `gt`, `tibble` y `purrr` para demos y ejemplos extendidos.
 
 ## Estructura del paquete
@@ -223,7 +223,7 @@ html_valor(73.4, formato = "porcentaje", color = "#27AE60")
 html_texto("Clientes activos", color = "#1A5276")
 ```
 
-`html_valor()` usa utilidades de `racafe` para formatear números y envolverlos en HTML; `html_texto()` genera subtítulos estilizados para `CajaModal` u otros componentes Shiny.
+`html_valor()` usa utilidades de `racafeShiny` para formatear números y envolverlos en HTML; `html_texto()` genera subtítulos estilizados para `CajaModal` u otros componentes Shiny.
 
 ## Demos
 
@@ -306,9 +306,6 @@ R CMD INSTALL racafeShiny
 R CMD INSTALL racafeModulos
 ```
 
-Se mantienen las dependencias anteriores de racafeModulos, incluido el paquete legacy
-`racafe`; no se eliminó ni se sustituyó por un paquete simulado. Si aún no está instalado,
-instálelo desde `HCamiloYateT/racafe` con sus dependencias antes de instalar racafeModulos.
 La demo requiere racafeForms y las nuevas funciones locales de racafeShiny.
 
 ```r

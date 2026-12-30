@@ -1,3 +1,7 @@
+# 0.6.9 — Sin dependencia de racafe
+
+- CajaModal construye su caja con bs4Dash y formatea con racafeShiny; ya no se instala el paquete obsoleto racafe.
+
 # 0.6.8 — Barra de TablaVancouver
 
 - Alinea el campo de búsqueda con el botón de descarga.

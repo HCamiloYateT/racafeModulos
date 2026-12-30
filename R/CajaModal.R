@@ -24,8 +24,8 @@
 #' @examples
 #' html_valor(73.4, formato = "porcentaje", color = "#27AE60")
 html_valor <- function(v, formato = "numero", color = "#212529", tamano_pct = 2) {
-  racafe::FormatearTexto(
-    racafe::FormatearNumero(as.numeric(v), formato = formato, color = color),
+  racafeShiny::FormatearTexto(
+    racafeShiny::FormatearNumero(as.numeric(v), formato = formato, color = color),
     tamano_pct = tamano_pct, negrita = TRUE
   )
 }
@@ -46,11 +46,43 @@ html_valor <- function(v, formato = "numero", color = "#212529", tamano_pct = 2)
 #' @examples
 #' html_texto("Clientes Activos", color = "#1A5276")
 html_texto <- function(texto, color = "#212529", tamano_pct = 1.2) {
-  racafe::FormatearTexto(texto, tamano_pct = tamano_pct, color = color)
+  racafeShiny::FormatearTexto(texto, tamano_pct = tamano_pct, color = color)
 }
 
 
 
+
+
+# Caja de valor bs4Dash; el boton de detalle solo aparece si recibe id_boton ----
+.cm_caja <- function(valor, formato, texto, icono, id_boton = NULL, colores = c(fondo = "white")) {
+  es_cadena <- function(x) is.character(x) && length(x) == 1 && !is.na(x) && nzchar(x)
+  es_numero <- is.numeric(valor) && length(valor) == 1 && !is.na(valor)
+  es_html <- inherits(valor, c("shiny.tag", "shiny.tag.list", "html"))
+
+  if (!(es_numero || es_html || es_cadena(valor))) {
+    stop("'valor' debe ser un número válido o un texto/HTML de longitud uno.", call. = FALSE)
+  }
+  if (!es_cadena(formato)) stop("'formato' debe ser una cadena no vacía.", call. = FALSE)
+  if (!es_cadena(texto)) stop("'texto' debe ser una cadena no vacía.", call. = FALSE)
+  if (!es_cadena(icono)) stop("'icono' debe ser el nombre de un ícono.", call. = FALSE)
+  if (!es_cadena(colores) || !identical(names(colores), "fondo")) {
+    stop("'colores' debe tener un único color con el nombre 'fondo'.", call. = FALSE)
+  }
+
+  if (es_numero) valor <- racafeShiny::FormatearNumero(valor, formato = formato)
+  if (!es_html) valor <- racafeShiny::FormatearTexto(valor, tamano_pct = 2)
+  boton <- if (!is.null(id_boton)) {
+    shiny::actionButton(id_boton, "Ver detalle", icon = shiny::icon("search"), style = paste(
+      "background-color: transparent !important;",
+      "background-image: none !important; border: none !important;",
+      "box-shadow: none !important; text-decoration: underline !important;",
+      "margin-right: auto; margin-left: 0; display: block; font-size: 10px;",
+      "cursor: pointer;"
+    ))
+  }
+  bs4Dash::bs4ValueBox(value = valor, subtitle = htmltools::HTML(as.character(texto)), icon = shiny::icon(icono),
+                       color = colores[["fondo"]], footer = boton)
+}
 
 
 # CajaModalUI ----
@@ -159,7 +191,7 @@ CajaModal <- function(
     .val <- function(x) if (shiny::is.reactive(x)) x() else x
 
     # Convierte shiny.tag/tagList a HTML para satisfacer la validacion de
-    # CajaValor que exige character de longitud 1
+    # .cm_caja que exige character de longitud 1
     .normalizar_texto <- function(x) {
       v <- .val(x)
       if (inherits(v, c("shiny.tag", "shiny.tag.list"))) {
@@ -181,23 +213,14 @@ CajaModal <- function(
     })
 
     # Render caja ----
-    # Delega en racafe::CajaValor. El boton solo se activa si mostrar_boton
-    # es TRUE y existe contenido_modal definido
+    # El boton solo se activa si mostrar_boton es TRUE y existe contenido_modal definido
     output$caja <- bs4Dash::renderbs4ValueBox({
       id_boton <- if (isTRUE(mostrar_boton) && !is.null(contenido_modal)) {
         ns("btn_abrir")
       } else {
         NULL
       }
-      racafe::CajaValor(
-        valor         = .val(valor),
-        formato       = formato,
-        texto         = .normalizar_texto(texto),
-        icono         = icono,
-        inputId       = id_boton,
-        mostrar_boton = isTRUE(mostrar_boton) && !is.null(contenido_modal),
-        colores       = .val(colores)
-      )
+      .cm_caja(.val(valor), formato, .normalizar_texto(texto), icono, id_boton, .val(colores))
     })
 
     # Render footer ----
@@ -718,10 +741,10 @@ DemoCajaModal <- function() {
       ui = 'CajaModalUI("kpi_3")',
       server = 'CajaModal("kpi_3",
   valor  = html_valor(.ind$reactivacion, formato = "porcentaje",
-             color = racafe::col_kpi(.ind$reactivacion, prop = TRUE, ref = 100)),
+             color = racafeShiny::col_kpi(.ind$reactivacion / 100)),
   formato = "porcentaje",
   texto  = html_texto("Reactivacion (A Recuperar -> Activo)",
-             color = racafe::col_kpi(.ind$reactivacion, prop = TRUE, ref = 100)),
+             color = racafeShiny::col_kpi(.ind$reactivacion / 100)),
   icono = "sync-alt", colores = c(fondo = "white"), mostrar_boton = FALSE,
   footer = "A Recuperar t que pasan a Activos en t+1 / Total A Recuperar en t",
   footer_class = "caja-modal-footer"
@@ -732,10 +755,10 @@ DemoCajaModal <- function() {
       ui = 'CajaModalUI("kpi_4")',
       server = 'CajaModal("kpi_4",
   valor  = html_valor(.ind$retencion, formato = "porcentaje",
-             color = racafe::col_kpi(.ind$retencion, prop = TRUE, ref = 100)),
+             color = racafeShiny::col_kpi(.ind$retencion / 100)),
   formato = "porcentaje",
   texto  = html_texto("Retencion (Activo -> Activo)",
-             color = racafe::col_kpi(.ind$retencion, prop = TRUE, ref = 100)),
+             color = racafeShiny::col_kpi(.ind$retencion / 100)),
   icono = "check-double", colores = c(fondo = "white"), mostrar_boton = FALSE,
   footer = "Activos t que permanecen Activos en t+1 / Total Activos en t",
   footer_class = "caja-modal-footer-warning"
@@ -746,10 +769,10 @@ DemoCajaModal <- function() {
       ui = 'CajaModalUI("kpi_5")',
       server = 'CajaModal("kpi_5",
   valor  = html_valor(.ind$perdida, formato = "porcentaje",
-             color = racafe::col_kpi(.ind$perdida, prop = FALSE)),
+             color = "#C0392B"),
   formato = "porcentaje",
   texto  = html_texto("Perdida Dinamica (Activo -> A Recuperar)",
-             color = racafe::col_kpi(.ind$perdida, prop = FALSE)),
+             color = "#C0392B"),
   icono = "arrow-down", colores = c(fondo = "white"), mostrar_boton = TRUE,
   titulo_modal = "Detalle — Clientes en riesgo de perdida",
   icono_modal  = "arrow-down",
@@ -1011,10 +1034,10 @@ CajaModal("kpi_12",
 
     CajaModal("kpi_3",
       valor  = html_valor(.ind$reactivacion, formato = "porcentaje",
-                 color = racafe::col_kpi(.ind$reactivacion, prop = TRUE, ref = 100)),
+                 color = racafeShiny::col_kpi(.ind$reactivacion / 100)),
       formato = "porcentaje",
       texto  = html_texto("Reactivacion (A Recuperar -> Activo)",
-                 color = racafe::col_kpi(.ind$reactivacion, prop = TRUE, ref = 100)),
+                 color = racafeShiny::col_kpi(.ind$reactivacion / 100)),
       icono = "sync-alt", colores = c(fondo = "white"), mostrar_boton = FALSE,
       footer       = "A Recuperar t que pasan a Activos en t+1 / Total A Recuperar en t",
       footer_class = "caja-modal-footer"
@@ -1022,10 +1045,10 @@ CajaModal("kpi_12",
 
     CajaModal("kpi_4",
       valor  = html_valor(.ind$retencion, formato = "porcentaje",
-                 color = racafe::col_kpi(.ind$retencion, prop = TRUE, ref = 100)),
+                 color = racafeShiny::col_kpi(.ind$retencion / 100)),
       formato = "porcentaje",
       texto  = html_texto("Retencion (Activo -> Activo)",
-                 color = racafe::col_kpi(.ind$retencion, prop = TRUE, ref = 100)),
+                 color = racafeShiny::col_kpi(.ind$retencion / 100)),
       icono = "check-double", colores = c(fondo = "white"), mostrar_boton = FALSE,
       footer       = "Activos t que permanecen Activos en t+1 / Total Activos en t",
       footer_class = "caja-modal-footer-warning"
@@ -1033,10 +1056,10 @@ CajaModal("kpi_12",
 
     CajaModal("kpi_5",
       valor  = html_valor(.ind$perdida, formato = "porcentaje",
-                 color = racafe::col_kpi(.ind$perdida, prop = FALSE)),
+                 color = "#C0392B"),
       formato = "porcentaje",
       texto  = html_texto("Perdida Dinamica (Activo -> A Recuperar)",
-                 color = racafe::col_kpi(.ind$perdida, prop = FALSE)),
+                 color = "#C0392B"),
       icono = "arrow-down", colores = c(fondo = "white"), mostrar_boton = TRUE,
       titulo_modal = "Detalle — Clientes en riesgo de perdida",
       icono_modal  = "arrow-down",
