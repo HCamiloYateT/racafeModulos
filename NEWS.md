@@ -1,3 +1,8 @@
+# 0.9.0 — Tablas de indicadores más legibles
+
+- racafeTablaIndicadores usa letra de 13 px, y de 11 px solo en columnas angostas.
+- El argumento columnas permite mostrar menos de cuatro columnas, por ejemplo un solo corte.
+
 # 0.8.0 — Grupos de filas
 
 - racafeTablaIndicadores admite la columna grupo: agrupa las filas bajo un encabezado con su nombre.
