@@ -1,3 +1,8 @@
+# 0.7.1 — Metas en el encabezado
+
+- racafeTablaIndicadores muestra siempre las metas en el encabezado, con su año cuando cambian, y nunca como filas.
+- Las metas se muestran también en una tabla sin título.
+
 # 0.7.0 — racafeTablaIndicadores
 
 - Agrega racafeTablaIndicadores: mes y acumulado del año y del anterior, con la variación debajo de cada valor, metas,
