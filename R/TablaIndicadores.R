@@ -16,6 +16,18 @@
   paste0(c(meses[as.integer(format(periodo, "%m"))], "Acum"), ". ", rep(c(anho, anho - 1L), each = 2))
 }
 
+## Una meta en el encabezado. Si no es la misma en los cuatro periodos, dice de qué año o periodo es cada una
+.rti_meta <- function(meta, periodo, titulos) {
+  x <- unname(meta$valores)
+  if (length(unique(x)) == 1) return(paste0(meta$etiqueta, ": ", .rti_formatear(x[1], meta$formato)))
+  if (identical(x[c(1, 3)], x[c(2, 4)])) {
+    x <- x[c(1, 3)]
+    titulos <- as.integer(format(as.Date(periodo), "%Y")) - 0:1
+  }
+  hay <- is.finite(x)
+  paste(meta$etiqueta, paste0(titulos[hay], ": ", vapply(x[hay], .rti_formatear, "", meta$formato), collapse = ", "))
+}
+
 ## Color de un valor frente a su meta y, si lo hay, a su límite aceptable
 .rti_semaforo <- function(valor, tipo, meta, limite = meta) {
   if (!tipo %in% c("ascendente", "descendente") || !all(is.finite(c(valor, meta, limite)))) return(NULL)
@@ -62,9 +74,6 @@ racafeTablaIndicadores <- function(datos, periodo, titulo = NULL, icono = NULL, 
     list(etiqueta = x$etiqueta, formato = if (is.null(x$formato)) "porcentaje" else x$formato,
          valores = stats::setNames(rep_len(as.numeric(unlist(x$valores)), 4), .rti_periodos))
   })
-  # Una meta igual en los cuatro periodos va en el encabezado; si cambia, o falta en alguno, todas van en filas
-  comunes <- all(vapply(metas, function(x) length(unique(x$valores)) == 1, TRUE))
-
   celda <- function(i, p) {
     valor <- as.numeric(datos[[p]][i])
     formato <- opcion(i, "formato", "coma")
@@ -92,23 +101,19 @@ racafeTablaIndicadores <- function(datos, periodo, titulo = NULL, icono = NULL, 
       shiny::tags$th(scope = "row", title = opcion(i, "ayuda", NULL), shiny::tags$span(datos$indicador[i])),
       lapply(.rti_periodos, function(p) celda(i, p)))
   })
-  filas_metas <- if (!comunes) lapply(metas, function(x) shiny::tags$tr(class = "rti-meta",
-    shiny::tags$th(scope = "row", x$etiqueta), lapply(.rti_periodos, function(p) {
-      shiny::tags$td(class = if (endsWith(p, "_ant")) "rti-anterior", .rti_formatear(x$valores[[p]], x$formato))
-    })))
   if (is.character(tooltip)) tooltip <- racafeForms::racafeMethodology(title = "Información", icon = "info",
     racafeForms::racafeNoticeList(tooltip, variant = "footnote"))
 
   htmltools::attachDependencies(shiny::tags$div(class = "racafe-tabla-indicadores",
     style = if (!compacto) "--rti-fila:6px;",
-    if (!is.null(titulo)) shiny::tags$div(class = "rti-titulo",
-      if (!is.null(icono)) shiny::icon(icono, class = "rti-icono"), shiny::tags$span(titulo), tooltip,
-      if (length(metas) && comunes) shiny::tags$span(class = "rti-metas", paste(vapply(metas, function(x) {
-        paste0(x$etiqueta, ": ", .rti_formatear(x$valores[[1]], x$formato))
-      }, ""), collapse = " \u00b7 "))),
+    if (!is.null(titulo) || length(metas)) shiny::tags$div(class = "rti-titulo",
+      if (!is.null(titulo)) shiny::tagList(if (!is.null(icono)) shiny::icon(icono, class = "rti-icono"),
+                                           shiny::tags$span(titulo), tooltip),
+      if (length(metas)) shiny::tags$span(class = "rti-metas",
+        paste(vapply(metas, .rti_meta, "", periodo = periodo, titulos = titulos), collapse = " \u00b7 "))),
     shiny::tags$div(class = "rti-marco", shiny::tags$table(
       shiny::tags$thead(shiny::tags$tr(lapply(c(rotulo, titulos), function(x) shiny::tags$th(scope = "col",
         shiny::tags$span(x))))),
-      shiny::tags$tbody(filas, filas_metas))),
+      shiny::tags$tbody(filas))),
     .vancouver_nota(nota)), .rti_dependencia(), append = TRUE)
 }

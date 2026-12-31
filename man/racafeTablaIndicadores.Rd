@@ -11,7 +11,7 @@ racafeTablaIndicadores(datos, periodo, titulo = NULL, icono = NULL, tooltip = NU
 \item{periodo}{Fecha del mes elegido; genera los encabezados.}
 \item{titulo, icono}{Título de la tabla y nombre de su icono.}
 \item{tooltip}{Textos de la ayuda o un componente ya construido.}
-\item{metas}{Lista de \code{list(etiqueta, valores, formato)}, con uno o cuatro valores en el orden de las columnas. Si todas son iguales en los cuatro periodos van en el encabezado; si no, en filas. La primera es la meta del semáforo y la segunda, su límite aceptable.}
+\item{metas}{Lista de \code{list(etiqueta, valores, formato)}, con uno o cuatro valores en el orden de las columnas. Van siempre en el encabezado, a la derecha; si no son iguales en los cuatro periodos, con el año o el periodo de cada una. La primera es la meta del semáforo y la segunda, su límite aceptable.}
 \item{evento}{ID completo del input que recibe \code{list(id, col)} al seleccionar un valor. NULL deja la tabla sin selección.}
 \item{nota}{Notas al pie, una por línea.}
 \item{compacto}{FALSE aumenta el espacio entre filas.}
