@@ -28,6 +28,7 @@ export(TablaVancouverDatos)
 export(TablaVancouverServer)
 export(TablaVancouver)
 export(TablaVancouverCeldas)
+export(racafeTablaIndicadores)
 
 export(cajaValorModal)
 
