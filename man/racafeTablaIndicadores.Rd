@@ -3,8 +3,9 @@
 \title{Tabla comparativa de indicadores}
 \description{Mes y acumulado del año y del anterior, con la variación interanual debajo de cada valor del año. Devuelve HTML para usar dentro de un renderUI: no consulta datos ni crea observadores.}
 \usage{
-racafeTablaIndicadores(datos, periodo, titulo = NULL, icono = NULL, tooltip = NULL, metas = NULL,
-                       evento = NULL, nota = NULL, compacto = TRUE, rotulo = "Indicador")
+racafeTablaIndicadores(datos, periodo = NULL, titulo = NULL, icono = NULL, tooltip = NULL, metas = NULL,
+                       evento = NULL, nota = NULL, compacto = TRUE, rotulo = "Indicador",
+                       columnas = NULL)
 }
 \arguments{
 \item{datos}{Data frame con una fila por indicador y las columnas numéricas \code{mes}, \code{acum}, \code{mes_ant} y \code{acum_ant}, además de \code{indicador}. Ver Detalles para las opcionales.}
@@ -16,6 +17,7 @@ racafeTablaIndicadores(datos, periodo, titulo = NULL, icono = NULL, tooltip = NU
 \item{nota}{Notas al pie, una por línea.}
 \item{compacto}{FALSE aumenta el espacio entre filas.}
 \item{rotulo}{Encabezado de la primera columna.}
+\item{columnas}{Para mostrar menos de cuatro columnas: vector con sus títulos, con nombres entre \code{mes}, \code{acum}, \code{mes_ant} y \code{acum_ant}. Con él no se necesita \code{periodo} y solo hay variación si está la columna del año anterior.}
 }
 \details{
 Columnas opcionales de \code{datos}:

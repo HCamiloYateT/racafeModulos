@@ -57,11 +57,17 @@
 
 #' racafeTablaIndicadores: tabla comparativa de cinco columnas con la variación interanual en segundo nivel
 #' @export
-racafeTablaIndicadores <- function(datos, periodo, titulo = NULL, icono = NULL, tooltip = NULL, metas = NULL,
-                                   evento = NULL, nota = NULL, compacto = TRUE, rotulo = "Indicador") {
-  faltan <- setdiff(c("indicador", .rti_periodos), names(datos))
+racafeTablaIndicadores <- function(datos, periodo = NULL, titulo = NULL, icono = NULL, tooltip = NULL, metas = NULL,
+                                   evento = NULL, nota = NULL, compacto = TRUE, rotulo = "Indicador",
+                                   columnas = NULL) {
+  # Las cuatro del periodo o, con `columnas`, solo las que se pidan y con su título
+  if (is.null(columnas)) columnas <- stats::setNames(.rti_titulos(periodo), .rti_periodos)
+  periodos <- names(columnas)
+  if (!length(periodos) || !all(periodos %in% .rti_periodos)) {
+    stop("columnas debe tener nombres entre ", paste(.rti_periodos, collapse = ", "), call. = FALSE)
+  }
+  faltan <- setdiff(c("indicador", periodos), names(datos))
   if (length(faltan)) stop("Faltan columnas en datos: ", paste(faltan, collapse = ", "), call. = FALSE)
-  titulos <- .rti_titulos(periodo)
   # Valor opcional de una fila, que puede ser distinto en cada periodo: color_mes, color_acum...
   opcion <- function(i, nombre, otro, p = NULL) {
     for (columna in c(if (!is.null(p)) paste0(nombre, "_", p), nombre)) {
@@ -83,13 +89,14 @@ racafeTablaIndicadores <- function(datos, periodo, titulo = NULL, icono = NULL, 
     if (is.null(color) && length(metas)) color <- .rti_semaforo(valor, opcion(i, "semaforo", "neutro"), de_meta[[1]],
                                                                 de_meta[[min(2, length(metas))]])
     texto <- .rti_formatear(valor, formato)
-    contenido <- shiny::tagList(shiny::tags$span(class = "rti-valor", texto), if (vigente) .rti_variacion(valor,
+    compara <- paste0(p, "_ant") %in% periodos
+    contenido <- shiny::tagList(shiny::tags$span(class = "rti-valor", texto), if (compara) .rti_variacion(valor,
       as.numeric(datos[[paste0(p, "_ant")]][i]), as.numeric(opcion(i, paste0("var_", p), NA)),
       opcion(i, "variacion", if (formato == "porcentaje") "puntos" else "tasa"), opcion(i, "sentido", 0), formato))
     if (!is.null(evento) && opcion(i, "seleccionable", TRUE, p)) {
       seleccion <- list(id = opcion(i, "id", as.character(i)), col = p)
       contenido <- shiny::tags$button(type = "button", contenido,
-        `aria-label` = paste(datos$indicador[i], titulos[match(p, .rti_periodos)], texto),
+        `aria-label` = paste(datos$indicador[i], columnas[[p]], texto),
         onclick = sprintf("Shiny.setInputValue(%s,%s,{priority:'event'});", jsonlite::toJSON(evento, auto_unbox = TRUE),
                           jsonlite::toJSON(seleccion, auto_unbox = TRUE)))
     }
@@ -101,10 +108,10 @@ racafeTablaIndicadores <- function(datos, periodo, titulo = NULL, icono = NULL, 
     grupo <- opcion(i, "grupo", NULL)
     shiny::tagList(
       if (!is.null(grupo) && (i == 1 || !identical(datos$grupo[i - 1], grupo))) shiny::tags$tr(class = "rti-grupo",
-        shiny::tags$th(scope = "rowgroup", colspan = 5, shiny::tags$span(grupo))),
+        shiny::tags$th(scope = "rowgroup", colspan = length(periodos) + 1, shiny::tags$span(grupo))),
       shiny::tags$tr(class = if (opcion(i, "destacar", FALSE)) "rti-destacada",
         shiny::tags$th(scope = "row", title = opcion(i, "ayuda", NULL), shiny::tags$span(datos$indicador[i])),
-        lapply(.rti_periodos, function(p) celda(i, p))))
+        lapply(periodos, function(p) celda(i, p))))
   })
   if (is.character(tooltip)) tooltip <- racafeForms::racafeMethodology(title = "Información", icon = "info",
     racafeForms::racafeNoticeList(tooltip, variant = "footnote"))
@@ -115,9 +122,9 @@ racafeTablaIndicadores <- function(datos, periodo, titulo = NULL, icono = NULL, 
       if (!is.null(titulo)) shiny::tagList(if (!is.null(icono)) shiny::icon(icono, class = "rti-icono"),
                                            shiny::tags$span(titulo), tooltip),
       if (length(metas)) shiny::tags$span(class = "rti-metas",
-        paste(vapply(metas, .rti_meta, "", periodo = periodo, titulos = titulos), collapse = " \u00b7 "))),
+        paste(vapply(metas, .rti_meta, "", periodo = periodo, titulos = unname(columnas)), collapse = " \u00b7 "))),
     shiny::tags$div(class = "rti-marco", shiny::tags$table(
-      shiny::tags$thead(shiny::tags$tr(lapply(c(rotulo, titulos), function(x) shiny::tags$th(scope = "col",
+      shiny::tags$thead(shiny::tags$tr(lapply(c(rotulo, unname(columnas)), function(x) shiny::tags$th(scope = "col",
         shiny::tags$span(x))))),
       shiny::tags$tbody(filas))),
     .vancouver_nota(nota)), .rti_dependencia(), append = TRUE)
