@@ -1,3 +1,7 @@
+# 0.8.0 — Grupos de filas
+
+- racafeTablaIndicadores admite la columna grupo: agrupa las filas bajo un encabezado con su nombre.
+
 # 0.7.1 — Metas en el encabezado
 
 - racafeTablaIndicadores muestra siempre las metas en el encabezado, con su año cuando cambian, y nunca como filas.

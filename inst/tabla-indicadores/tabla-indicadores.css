@@ -12,6 +12,7 @@
 .racafe-tabla-indicadores thead th {border-bottom:1px solid #DDE1E6;background:#fff;font-weight:600;color:#212529;}
 .racafe-tabla-indicadores tbody th {font-weight:400;}
 .racafe-tabla-indicadores .rti-destacada th {font-weight:700;}
+.racafe-tabla-indicadores .rti-grupo th {background:#F1F3F5;font-weight:700;color:#212529;}
 .racafe-tabla-indicadores .rti-vigente {font-weight:700;color:#212529;}
 .racafe-tabla-indicadores .rti-anterior {background:#F1F3F5;color:#6C757D;}
 .racafe-tabla-indicadores .rti-variacion {display:block;margin-top:1px;font-size:75%;font-weight:400;line-height:1.1;}

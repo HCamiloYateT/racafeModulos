@@ -97,9 +97,14 @@ racafeTablaIndicadores <- function(datos, periodo, titulo = NULL, icono = NULL, 
       style = if (!is.null(color) && is.finite(valor)) paste0("color:", color, ";"), contenido)
   }
   filas <- lapply(seq_len(nrow(datos)), function(i) {
-    shiny::tags$tr(class = if (opcion(i, "destacar", FALSE)) "rti-destacada",
-      shiny::tags$th(scope = "row", title = opcion(i, "ayuda", NULL), shiny::tags$span(datos$indicador[i])),
-      lapply(.rti_periodos, function(p) celda(i, p)))
+    # Las filas seguidas de un mismo grupo llevan encima su nombre
+    grupo <- opcion(i, "grupo", NULL)
+    shiny::tagList(
+      if (!is.null(grupo) && (i == 1 || !identical(datos$grupo[i - 1], grupo))) shiny::tags$tr(class = "rti-grupo",
+        shiny::tags$th(scope = "rowgroup", colspan = 5, shiny::tags$span(grupo))),
+      shiny::tags$tr(class = if (opcion(i, "destacar", FALSE)) "rti-destacada",
+        shiny::tags$th(scope = "row", title = opcion(i, "ayuda", NULL), shiny::tags$span(datos$indicador[i])),
+        lapply(.rti_periodos, function(p) celda(i, p))))
   })
   if (is.character(tooltip)) tooltip <- racafeForms::racafeMethodology(title = "Información", icon = "info",
     racafeForms::racafeNoticeList(tooltip, variant = "footnote"))
