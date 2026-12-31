@@ -20,6 +20,7 @@ racafeTablaIndicadores(datos, periodo, titulo = NULL, icono = NULL, tooltip = NU
 \details{
 Columnas opcionales de \code{datos}:
 \itemize{
+\item \code{grupo}: nombre del grupo de la fila. Las filas seguidas de un mismo grupo van bajo un encabezado con su nombre.
 \item \code{formato}: nombre registrado en \code{racafeShiny::ObtenerFormato()}; "coma" si falta.
 \item \code{variacion}: "tasa", "puntos", "absoluta" o "ninguna"; por defecto, puntos para los porcentajes y tasa para el resto. \code{var_mes} y \code{var_acum} traen la variación ya calculada, como proporción.
 \item \code{sentido}: 1 si subir es favorable, -1 si no y 0 si no se califica.
